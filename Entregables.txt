@@ -1,0 +1,2 @@
+URL Video: https://www.youtube.com/watch?v=bFMkWmpZMYw
+URL Repositorio: https://github.com/juliocastropardo/arq_aplicaciones_web_api_producto

@@ -48,10 +48,15 @@ builder.Services.AddSwaggerGen(c =>
     c.CustomSchemaIds(type => type.FullName);
 });
 
-// Database Configuration
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(connectionString));
+// Database Configuration - Read and Write connections
+var readConnection = builder.Configuration.GetConnectionString("ReadConnection");
+var writeConnection = builder.Configuration.GetConnectionString("WriteConnection");
+
+builder.Services.AddDbContext<ReadDbContext>(options =>
+    options.UseSqlServer(readConnection));
+
+builder.Services.AddDbContext<WriteDbContext>(options =>
+    options.UseSqlServer(writeConnection));
 
 // Repository Pattern
 builder.Services.AddScoped<IProductoRepository, ProductoRepository>();
@@ -95,35 +100,15 @@ app.MapControllers();
 // Ensure database is created (Entity Framework Core creará las tablas automáticamente)
 using (var scope = app.Services.CreateScope())
 {
-    var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    var writeDbContext = scope.ServiceProvider.GetRequiredService<WriteDbContext>();
     var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
     
     try
     {
-        // Verificar si la tabla existe
-        var canConnect = await dbContext.Database.CanConnectAsync();
-        if (canConnect)
+        var created = await writeDbContext.Database.EnsureCreatedAsync();
+        if (created)
         {
-            // Intentar crear la tabla si no existe
-            var created = await dbContext.Database.EnsureCreatedAsync();
-            if (created)
-            {
-                logger.LogInformation("✓ Tabla 'Productos' creada exitosamente");
-            }
-            else
-            {
-                // Verificar si la tabla realmente existe
-                try
-                {
-                    var count = await dbContext.Productos.CountAsync();
-                    logger.LogInformation("✓ Tabla 'Productos' existe ({Count} registros)", count);
-                }
-                catch
-                {
-                    // Si no puede contar, la tabla no existe, crearla manualmente
-                    logger.LogWarning("La tabla 'Productos' no existe. Creándola...");
-                }
-            }
+            logger.LogInformation("✓ Tabla 'Productos' creada exitosamente en WriteDbContext");
         }
     }
     catch (Exception ex)

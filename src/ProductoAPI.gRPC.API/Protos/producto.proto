@@ -1,0 +1,65 @@
+syntax = "proto3";
+
+option csharp_namespace = "ProductoAPI.gRPC.API.Protos";
+
+package producto;
+
+// Servicio de Producto
+service ProductoService {
+  // Obtener todos los productos
+  rpc GetAllProductos (GetAllProductosRequest) returns (GetAllProductosResponse);
+  
+  // Obtener un producto por ID
+  rpc GetProductoById (GetProductoByIdRequest) returns (ProductoResponse);
+  
+  // Crear un nuevo producto
+  rpc CreateProducto (CreateProductoRequest) returns (ProductoResponse);
+  
+  // Actualizar un producto existente
+  rpc UpdateProducto (UpdateProductoRequest) returns (ProductoResponse);
+  
+  // Eliminar un producto
+  rpc DeleteProducto (DeleteProductoRequest) returns (DeleteProductoResponse);
+}
+
+// Mensajes de solicitud
+message GetAllProductosRequest {
+}
+
+message GetProductoByIdRequest {
+  int32 id = 1;
+}
+
+message CreateProductoRequest {
+  string nombre = 1;
+  string descripcion = 2;
+  double precio = 3;
+}
+
+message UpdateProductoRequest {
+  int32 id = 1;
+  string nombre = 2;
+  string descripcion = 3;
+  double precio = 4;
+}
+
+message DeleteProductoRequest {
+  int32 id = 1;
+}
+
+// Mensajes de respuesta
+message GetAllProductosResponse {
+  repeated ProductoResponse productos = 1;
+}
+
+message ProductoResponse {
+  int32 id = 1;
+  string nombre = 2;
+  string descripcion = 3;
+  double precio = 4;
+}
+
+message DeleteProductoResponse {
+  bool success = 1;
+  string message = 2;
+}
